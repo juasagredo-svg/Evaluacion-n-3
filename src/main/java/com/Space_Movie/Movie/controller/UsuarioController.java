@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -63,14 +64,30 @@ public ResponseEntity<String> eliminar(
     );
 }
 
-// Actualizar usuario
+// Actualizar usuario (PUT completo)
 @PutMapping("/{id}")
-public ResponseEntity<UsuarioDTO> actualizar(
+public ResponseEntity<UsuarioDTO> actualizarCompleto(
         @PathVariable Integer id,
         @Valid @RequestBody UsuarioDTO dto,
         Authentication authentication) {
 
     UsuarioDTO nuevo = usuarioService.actualizarUsuario(
+            id,
+            dto,
+            authentication.getName()
+    );
+
+    return ResponseEntity.ok(nuevo);
+}
+
+// Actualizar usuario (PATCH parcial)
+@PatchMapping("/{id}")
+public ResponseEntity<UsuarioDTO> actualizar(
+        @PathVariable Integer id,
+        @RequestBody UsuarioDTO dto,
+        Authentication authentication) {
+
+    UsuarioDTO nuevo = usuarioService.actualizartodo(
             id,
             dto,
             authentication.getName()

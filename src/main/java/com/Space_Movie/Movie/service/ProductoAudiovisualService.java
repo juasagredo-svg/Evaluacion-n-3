@@ -70,6 +70,50 @@ public class ProductoAudiovisualService {
     }
 
     @Transactional
+    public ProductoAudiovisualDTO actualizartodo(Integer id, ProductoAudiovisualDTO dto) {
+        ProductoAudiovisual productoExistente = productoAudiovisualRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Producto audiovisual no encontrado con la ID: " + id));
+
+        if (dto.getPoster() != null) {
+            productoExistente.setPoster(dto.getPoster());
+        }
+        if (dto.getTitulo() != null) {
+            productoExistente.setTitulo(dto.getTitulo());
+        }
+        if (dto.getSinopsis() != null) {
+            productoExistente.setSinopsis(dto.getSinopsis());
+        }
+        if (dto.getAnio() != null) {
+            productoExistente.setAnio(dto.getAnio());
+        }
+        if (dto.getDuracionMinutos() != null) {
+            productoExistente.setDuracionMinutos(dto.getDuracionMinutos());
+        }
+        if (dto.getFechaEstreno() != null) {
+            productoExistente.setFechaEstreno(dto.getFechaEstreno());
+        }
+        if (dto.getGenero() != null) {
+            productoExistente.setGenero(dto.getGenero());
+        }
+        if (dto.getAprobacionPublico() != null) {
+            productoExistente.setAprobacionPublico(dto.getAprobacionPublico());
+        }
+        if (dto.getAprobacionCritica() != null) {
+            productoExistente.setAprobacionCritica(dto.getAprobacionCritica());
+        }
+        if (dto.getEquipoDireccionId() != null) {
+            productoExistente.setEquipoDireccion(buscarEquipoDireccion(dto.getEquipoDireccionId()));
+        }
+        if (dto.getCategoriaId() != null) {
+            productoExistente.setCategoria(buscarCategoria(dto.getCategoriaId()));
+        }
+
+        ProductoAudiovisual productoActualizado = productoAudiovisualRepository.save(productoExistente);
+        log.info("Producto audiovisual con ID: {} actualizado (PATCH)", id);
+        return convertirADTO(productoActualizado);
+    }
+
+    @Transactional
     public void eliminarProducto(Integer id) {
         if (!productoAudiovisualRepository.existsById(id)) {
             throw new RuntimeException("Producto audiovisual no encontrado con la ID: " + id);

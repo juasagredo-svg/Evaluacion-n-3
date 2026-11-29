@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,8 +55,14 @@ public class ImagenesPeliculasController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ImagenPeliculaDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody ImagenPeliculaDTO dto) {
+    public ResponseEntity<ImagenPeliculaDTO> actualizarCompleto(@PathVariable Integer id, @Valid @RequestBody ImagenPeliculaDTO dto) {
         ImagenPeliculaDTO nuevo = imagenesPeliculasService.actualizarImagen(id, dto);
+        return ResponseEntity.ok(nuevo);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<ImagenPeliculaDTO> actualizar(@PathVariable Integer id, @RequestBody ImagenPeliculaDTO dto) {
+        ImagenPeliculaDTO nuevo = imagenesPeliculasService.actualizartodo(id, dto);
         return ResponseEntity.ok(nuevo);
     }
 }

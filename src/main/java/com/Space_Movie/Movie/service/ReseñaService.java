@@ -75,6 +75,35 @@ public class ReseñaService {
     }
 
     @Transactional
+    public ResenaDTO actualizartodo(Integer id, ResenaDTO dto) {
+        Reseña reseñaExistente = reseñaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Reseña no encontrada con la ID: " + id));
+
+        if (dto.getContenido() != null) {
+            reseñaExistente.setContenido(dto.getContenido());
+        }
+        if (dto.getFechaCreacion() != null) {
+            reseñaExistente.setFechaCreacion(dto.getFechaCreacion());
+        }
+        if (dto.getUsuarioId() != null) {
+            reseñaExistente.setUsuario(buscarUsuario(dto.getUsuarioId()));
+        }
+        if (dto.getProductoId() != null) {
+            reseñaExistente.setProducto(buscarProducto(dto.getProductoId()));
+        }
+        if (dto.getTipoResenaId() != null) {
+            reseñaExistente.setTipoResena(buscarTipoReseña(dto.getTipoResenaId()));
+        }
+        if (dto.getValoracionId() != null) {
+            reseñaExistente.setValoracion(buscarValoracion(dto.getValoracionId()));
+        }
+
+        Reseña reseñaActualizada = reseñaRepository.save(reseñaExistente);
+        log.info("Reseña con ID: {} actualizada (PATCH)", id);
+        return convertirADTO(reseñaActualizada);
+    }
+
+    @Transactional
     public void eliminarReseña(Integer id) {
         if (!reseñaRepository.existsById(id)) {
             throw new RuntimeException("Reseña no encontrada con la ID: " + id);

@@ -64,6 +64,23 @@ public class TipoCategoriaService {
     }
 
     @Transactional
+    public TipoCategoriaDTO actualizartodo(Integer id, TipoCategoriaDTO dto) {
+        TipoCategoria tipoExistente = tipoCategoriaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tipo de categoría no encontrado con la ID: " + id));
+
+        if (dto.getNombre() != null) {
+            tipoExistente.setNombre(dto.getNombre());
+        }
+        if (dto.getCategoriaId() != null) {
+            tipoExistente.setCategoria(buscarCategoria(dto.getCategoriaId()));
+        }
+
+        TipoCategoria tipoActualizado = tipoCategoriaRepository.save(tipoExistente);
+        log.info("Tipo de categoría con ID: {} actualizado (PATCH)", id);
+        return convertirADTO(tipoActualizado);
+    }
+
+    @Transactional
     public void eliminarTipoCategoria(Integer id) {
         if (!tipoCategoriaRepository.existsById(id)) {
             throw new RuntimeException("Tipo de categoría no encontrado con la ID: " + id);

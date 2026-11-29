@@ -58,6 +58,20 @@ public class CategoriaService {
     }
 
     @Transactional
+    public CategoriaDTO actualizartodo(Integer id, CategoriaDTO dto) {
+        Categoria categoriaExistente = categoriaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Categoría no encontrada con la ID: " + id));
+
+        if (dto.getNombre() != null) {
+            categoriaExistente.setNombre(dto.getNombre());
+        }
+
+        Categoria categoriaActualizada = categoriaRepository.save(categoriaExistente);
+        log.info("Categoría con ID: {} actualizada (PATCH)", id);
+        return convertirADTO(categoriaActualizada);
+    }
+
+    @Transactional
     public void eliminarCategoria(Integer id) {
         if (!categoriaRepository.existsById(id)) {
             throw new RuntimeException("Categoría no encontrada con la ID: " + id);

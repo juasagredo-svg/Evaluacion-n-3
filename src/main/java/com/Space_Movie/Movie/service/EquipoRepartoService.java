@@ -64,6 +64,29 @@ public class EquipoRepartoService {
     }
 
     @Transactional
+    public EquipoRepartoDTO actualizartodo(Integer id, EquipoRepartoDTO dto) {
+        EquipoReparto equipoExistente = equipoRepartoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Equipo de reparto no encontrado con la ID: " + id));
+
+        if (dto.getNombre() != null) {
+            equipoExistente.setNombre(dto.getNombre());
+        }
+        if (dto.getApellido() != null) {
+            equipoExistente.setApellido(dto.getApellido());
+        }
+        if (dto.getEdad() != null) {
+            equipoExistente.setEdad(dto.getEdad());
+        }
+        if (dto.getPersonaje() != null) {
+            equipoExistente.setPersonaje(dto.getPersonaje());
+        }
+
+        EquipoReparto equipoActualizado = equipoRepartoRepository.save(equipoExistente);
+        log.info("Equipo de reparto con ID: {} actualizado (PATCH)", id);
+        return convertirADTO(equipoActualizado);
+    }
+
+    @Transactional
     public void eliminarEquipoReparto(Integer id) {
         if (!equipoRepartoRepository.existsById(id)) {
             throw new RuntimeException("Equipo de reparto no encontrado con la ID: " + id);

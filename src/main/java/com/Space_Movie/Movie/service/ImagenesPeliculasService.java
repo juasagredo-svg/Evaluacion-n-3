@@ -66,6 +66,26 @@ public class ImagenesPeliculasService {
     }
 
     @Transactional
+    public ImagenPeliculaDTO actualizartodo(Integer id, ImagenPeliculaDTO dto) {
+        ImagenPelicula imagenExistente = imagenesPeliculasRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Imagen no encontrada con la ID: " + id));
+
+        if (dto.getUrl() != null) {
+            imagenExistente.setUrl(dto.getUrl());
+        }
+        if (dto.getEsPrincipal() != null) {
+            imagenExistente.setEsPrincipal(dto.getEsPrincipal());
+        }
+        if (dto.getProductoAudiovisualId() != null) {
+            imagenExistente.setProductoAudiovisual(buscarProducto(dto.getProductoAudiovisualId()));
+        }
+
+        ImagenPelicula imagenActualizada = imagenesPeliculasRepository.save(imagenExistente);
+        log.info("Imagen con ID: {} actualizada (PATCH)", id);
+        return convertirADTO(imagenActualizada);
+    }
+
+    @Transactional
     public void eliminarImagen(Integer id) {
         if (!imagenesPeliculasRepository.existsById(id)) {
             throw new RuntimeException("Imagen no encontrada con la ID: " + id);

@@ -57,6 +57,23 @@ public class TipoUsuarioService {
     }
 
     @Transactional
+    public TipoUsuarioDTO actualizartodo(Integer id, TipoUsuarioDTO dto) {
+        TipoUsuario tipoExistente = tipoUsuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tipo de usuario no encontrado con la ID: " + id));
+
+        if (dto.getNombre() != null) {
+            tipoExistente.setNombre(dto.getNombre());
+        }
+        if (dto.getTipoCuenta() != null) {
+            tipoExistente.setTipoCuenta(dto.getTipoCuenta());
+        }
+
+        TipoUsuario tipoActualizado = tipoUsuarioRepository.save(tipoExistente);
+        log.info("Tipo de usuario con ID: {} actualizado (PATCH)", id);
+        return convertirADTO(tipoActualizado);
+    }
+
+    @Transactional
     public void eliminarTipoUsuario(Integer id) {
         if (!tipoUsuarioRepository.existsById(id)) {
             throw new RuntimeException("Tipo de usuario no encontrado con la ID: " + id);

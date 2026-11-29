@@ -91,7 +91,7 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
 
@@ -128,6 +128,11 @@ public class SecurityConfig {
                             HttpMethod.POST,
                             "/api/v1/usuarios"
                     ).permitAll()
+
+                    .requestMatchers(
+                            HttpMethod.PATCH,
+                            "/api/v1/**"
+                    ).hasRole("ADMIN")
 
                     .requestMatchers(
                             "/api/v1/usuarios/**",

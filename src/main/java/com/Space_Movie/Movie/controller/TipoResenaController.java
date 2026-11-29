@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,8 +55,14 @@ public class TipoResenaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TipoResenaDTO> actualizar(@PathVariable Integer id, @Valid @RequestBody TipoResenaDTO dto) {
+    public ResponseEntity<TipoResenaDTO> actualizarCompleto(@PathVariable Integer id, @Valid @RequestBody TipoResenaDTO dto) {
         TipoResenaDTO nuevo = tipoResenaService.actualizarTipoResena(id, dto);
+        return ResponseEntity.ok(nuevo);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<TipoResenaDTO> actualizar(@PathVariable Integer id, @RequestBody TipoResenaDTO dto) {
+        TipoResenaDTO nuevo = tipoResenaService.actualizartodo(id, dto);
         return ResponseEntity.ok(nuevo);
     }
 }

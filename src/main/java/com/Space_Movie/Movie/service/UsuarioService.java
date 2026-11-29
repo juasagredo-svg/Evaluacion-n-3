@@ -128,6 +128,70 @@ public class UsuarioService {
     }
 
     @Transactional
+    public UsuarioDTO actualizartodo(
+            Integer id,
+            UsuarioDTO dto,
+            String correoActor) {
+
+        Usuario actor = buscarActor(correoActor);
+
+        Usuario usuarioExistente = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "Usuario no encontrado con la ID: " + id));
+
+        boolean actorPrincipal = actor.isEsPrincipal();
+        boolean destinoPrincipal = usuarioExistente.isEsPrincipal();
+
+        if (destinoPrincipal && !actorPrincipal) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "No puedes modificar la cuenta del administrador principal.");
+        }
+
+        boolean cambiaRol = false;
+        TipoUsuario nuevoTipo = null;
+
+        if (dto.getTipoUsuarioId() != null) {
+            nuevoTipo = buscarTipoUsuario(dto.getTipoUsuarioId());
+
+            cambiaRol = !nuevoTipo.getId().equals(
+                    usuarioExistente.getTipoUsuario().getId());
+
+            if (cambiaRol && !actorPrincipal) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Solo el administrador principal puede cambiar los roles.");
+            }
+
+            if (destinoPrincipal && cambiaRol) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "No puedes cambiar el rol del administrador principal.");
+            }
+        }
+
+        if (dto.getNombre() != null) {
+            usuarioExistente.setNombre(dto.getNombre());
+        }
+        if (dto.getCorreo() != null) {
+            usuarioExistente.setCorreo(dto.getCorreo());
+        }
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            usuarioExistente.setPassword(
+                    passwordEncoder.encode(dto.getPassword()));
+        }
+        if (nuevoTipo != null) {
+            usuarioExistente.setTipoUsuario(nuevoTipo);
+        }
+
+        Usuario actualizado = usuarioRepository.save(usuarioExistente);
+
+        log.info("Usuario con ID {} actualizado por {} (PATCH)", id, correoActor);
+
+        return convertirADTO(actualizado);
+    }
+
+    @Transactional
     public void eliminarUsuario(Integer id, String correoActor) {
 
         Usuario actor = buscarActor(correoActor);

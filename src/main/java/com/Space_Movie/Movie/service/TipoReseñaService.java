@@ -58,6 +58,20 @@ public class TipoReseñaService {
     }
 
     @Transactional
+    public TipoResenaDTO actualizartodo(Integer id, TipoResenaDTO dto) {
+        TipoReseña tipoExistente = tipoReseñaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tipo de reseña no encontrado con la ID: " + id));
+
+        if (dto.getNombre() != null) {
+            tipoExistente.setNombre(dto.getNombre());
+        }
+
+        TipoReseña tipoActualizado = tipoReseñaRepository.save(tipoExistente);
+        log.info("Tipo de reseña con ID: {} actualizado (PATCH)", id);
+        return convertirADTO(tipoActualizado);
+    }
+
+    @Transactional
     public void eliminarTipoResena(Integer id) {
         if (!tipoReseñaRepository.existsById(id)) {
             throw new RuntimeException("Tipo de reseña no encontrado con la ID: " + id);

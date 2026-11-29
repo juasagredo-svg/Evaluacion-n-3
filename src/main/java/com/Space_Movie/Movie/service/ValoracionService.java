@@ -58,6 +58,20 @@ public class ValoracionService {
     }
 
     @Transactional
+    public ValoracionDTO actualizartodo(Integer id, ValoracionDTO dto) {
+        Valoracion valoracionExistente = valoracionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Valoración no encontrada con la ID: " + id));
+
+        if (dto.getPuntuacion() != null) {
+            valoracionExistente.setPuntuacion(dto.getPuntuacion());
+        }
+
+        Valoracion valoracionActualizada = valoracionRepository.save(valoracionExistente);
+        log.info("Valoración con ID: {} actualizada (PATCH)", id);
+        return convertirADTO(valoracionActualizada);
+    }
+
+    @Transactional
     public void eliminarValoracion(Integer id) {
         if (!valoracionRepository.existsById(id)) {
             throw new RuntimeException("Valoración no encontrada con la ID: " + id);

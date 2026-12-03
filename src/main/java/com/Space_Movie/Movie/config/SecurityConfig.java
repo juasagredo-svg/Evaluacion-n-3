@@ -115,6 +115,9 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                     .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                                   
+                    .requestMatchers(HttpMethod.POST, "/api/v1/auth/refresh")
+                    .authenticated()
 
                     .requestMatchers(
                             "/api/health",

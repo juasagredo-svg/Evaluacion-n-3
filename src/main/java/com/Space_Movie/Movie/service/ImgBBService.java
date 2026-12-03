@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -87,12 +88,21 @@ public class ImgBBService {
                     HttpStatus.BAD_GATEWAY,
                     "ImgBB no devolvió una URL válida.");
 
-        } catch (IOException e) {
+                } catch (IOException e) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "No se pudo leer la imagen.");
         } catch (ResponseStatusException e) {
             throw e;
+        } catch (RestClientResponseException e) {
+            log.error("ImgBB respondió {}: {}",
+                    e.getStatusCode(), e.getResponseBodyAsString());
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "ImgBB rechazó la subida (código "
+                            + e.getStatusCode().value()
+                            + "). Revisa la API key.");
         } catch (Exception e) {
+            log.error("Error al subir a ImgBB: {}", e.getClass().getSimpleName());
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
                     "No se pudo subir la imagen a ImgBB.");

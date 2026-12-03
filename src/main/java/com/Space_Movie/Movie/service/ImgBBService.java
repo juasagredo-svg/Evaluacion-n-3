@@ -93,14 +93,22 @@ public class ImgBBService {
                     HttpStatus.BAD_REQUEST, "No se pudo leer la imagen.");
         } catch (ResponseStatusException e) {
             throw e;
-        } catch (RestClientResponseException e) {
-            log.error("ImgBB respondió {}: {}",
-                    e.getStatusCode(), e.getResponseBodyAsString());
+                } catch (RestClientResponseException e) {
+            String cuerpoError = e.getResponseBodyAsString();
+            log.error("ImgBB respondió {}: {}", e.getStatusCode(), cuerpoError);
+
+            String motivo = "sin detalle";
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("\"message\"\\s*:\\s*\"([^\"]+)\"")
+                    .matcher(cuerpoError);
+            if (m.find()) {
+                motivo = m.group(1);
+            }
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
                     "ImgBB rechazó la subida (código "
-                            + e.getStatusCode().value()
-                            + "). Revisa la API key.");
+                            + e.getStatusCode().value() + "): " + motivo);
         } catch (Exception e) {
             log.error("Error al subir a ImgBB: {}", e.getClass().getSimpleName());
             throw new ResponseStatusException(

@@ -1,9 +1,9 @@
 package com.Space_Movie.Movie.service;
 
 import java.io.IOException;
-import java.util.Base64;
 import java.util.Map;
 
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -51,14 +51,25 @@ public class ImgBBService {
                     HttpStatus.BAD_REQUEST, "La imagen no debe superar los 5 MB.");
         }
 
-        try {
-            MultiValueMap<String, String> cuerpo = new LinkedMultiValueMap<>();
-            cuerpo.add("image",
-                    Base64.getEncoder().encodeToString(archivo.getBytes()));
+                try {
+            byte[] bytes = archivo.getBytes();
+            String nombre = archivo.getOriginalFilename() != null
+                    ? archivo.getOriginalFilename()
+                    : "poster.jpg";
+
+            ByteArrayResource recurso = new ByteArrayResource(bytes) {
+                @Override
+                public String getFilename() {
+                    return nombre;
+                }
+            };
+
+            MultiValueMap<String, Object> cuerpo = new LinkedMultiValueMap<>();
+            cuerpo.add("image", recurso);
 
             Map<String, Object> respuesta = restClient.post()
-                    .uri("https://api.imgbb.com/1/upload?key={key}", apiKey)
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .uri("https://api.imgbb.com/1/upload?key={key}", apiKey.trim())
+                    .contentType(MediaType.MULTIPART_FORM_DATA)
                     .body(cuerpo)
                     .retrieve()
                     .body(Map.class);
@@ -68,6 +79,7 @@ public class ImgBBService {
                 return url;
             }
 
+            log.error("ImgBB respondió sin una URL en 'data'.");
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
                     "ImgBB no devolvió una URL válida.");
